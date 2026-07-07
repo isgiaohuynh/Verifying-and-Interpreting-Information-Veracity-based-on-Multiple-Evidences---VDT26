@@ -12,14 +12,9 @@ _OPS_PY = {
 
 
 def handle_count_claim(ld: dict, claim_text: str, warnings: list):
-    """Xu ly rieng claim dang dem (is_count_claim=True).
-    Tra ve (verdict, status, detail). status: 'SOLVED' hoac ma loi."""
     count_spec = ld.get("count_spec")
     extracted = ld.get("extracted_elements") or []
 
-    # BUG DA SUA: ban goc thieu isinstance(count_spec, dict) -- neu count_spec
-    # la list (da gap tren du lieu that, id=73855), "count_spec.get(...)" se
-    # crash AttributeError ngay lap tuc thay vi fallback nhe nhang.
     if isinstance(count_spec, dict) and count_spec.get("target") is not None and count_spec.get("operator") in _OPS_PY:
         operator, target = count_spec["operator"], count_spec["target"]
     else:
@@ -47,9 +42,6 @@ def handle_count_claim(ld: dict, claim_text: str, warnings: list):
 
 
 def _build_claim_and_evidence_exprs(ld: dict, builder: Z3EnvBuilder, warnings: list):
-    """Dung chung cho handle_formula_claim: dung claim_expr va ev_exprs tu
-    logic_dict. Tra ve (claim_expr, ev_exprs, None, None) neu OK, hoac
-    (None, None, error_status, error_detail) neu loi."""
     claim_f = ld.get("claim_formula")
     if not claim_f or not isinstance(claim_f, str) or not claim_f.strip():
         return None, None, "EMPTY_CLAIM_FORMULA", "claim_formula rong"
@@ -85,12 +77,7 @@ def handle_formula_claim(ld: dict, builder: Z3EnvBuilder, warnings: list):
     claim_expr, ev_exprs, err_status, err_detail = _build_claim_and_evidence_exprs(ld, builder, warnings)
     if err_status:
         return None, err_status, err_detail
-
-    # Distinct(): cac hang so cung 1 sort mac dinh KHONG duoc Z3 coi la khac
-    # nhau -- neu khong them axiom nay, cac claim phu dinh (Not(x==A)) hay
-    # bi tra ve NEI oan du evidence khang dinh x bang 1 gia tri thu 3 hoan
-    # toan khac A (case thuc: id=90380). Loai tru cap da == tuong minh
-    # trong chinh claim/evidence (case thuc: id=75829).
+    
     distinct_axioms = build_distinctness_axioms(
         builder, formula_texts=[ld.get("claim_formula")] + (ld.get("evidence_formulas") or [])
     )
@@ -120,8 +107,6 @@ def handle_formula_claim(ld: dict, builder: Z3EnvBuilder, warnings: list):
 
 
 def compile_and_solve(ld: dict, claim_text: str = ""):
-    """Dispatch theo is_count_claim. is_strict_logic=False -> bo qua Z3 HOAN
-    TOAN (khong con SOLVED_LOW_CONFIDENCE), chuyen thang cho LLM fallback."""
     warnings = []
 
     if not ld.get("is_strict_logic", True):

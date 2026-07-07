@@ -50,3 +50,4 @@ def call_gemma_llm(client, prompt, max_retries=8):
             time.sleep(2 ** attempt)
 
     return None
+

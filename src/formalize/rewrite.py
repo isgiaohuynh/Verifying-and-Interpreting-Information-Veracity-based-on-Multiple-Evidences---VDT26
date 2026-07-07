@@ -52,17 +52,16 @@ def sanitize_formula_text(s: str) -> str:
         fixed_parts = []
         for p in parts:
             p = p.strip()
-            if re.match(r'^[\d\.\-]+$', p):  # so nguyen/thuc
+            if re.match(r'^[\d\.\-]+$', p): 
                 fixed_parts.append(p)
             elif re.match(r'^(True|False)$', p):
                 fixed_parts.append(p)
-            elif re.match(r'^[\w\s]+$', p):  # identifier (co the co khoang trang)
+            elif re.match(r'^[\w\s]+$', p): 
                 fixed_parts.append(sanitize_id(p))
             else:
-                fixed_parts.append(p)  # bieu thuc con (vd nested call, so sanh) -- giu nguyen, se duoc xu ly de quy o buoc khac
+                fixed_parts.append(p)  
         return "(" + ", ".join(fixed_parts) + ")"
 
-    # chi ap dung cho cap ngoac khong chua ngoac con (innermost), lap lai toi khi on dinh
     prev = None
     cur = s
     for _ in range(10):
@@ -87,7 +86,6 @@ def auto_declare_quantifier_vars(formula: str, builder: Z3EnvBuilder):
 
 
 def find_leftmost_quantifier(text: str, start: int = 0):
-    """Tim loi goi ForAll(...)/Exists(...) gan nhat (ben trai nhat) tu vi tri start."""
     best = None
     for fn in ("ForAll", "Exists"):
         found = find_balanced_call(text, fn, start)

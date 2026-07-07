@@ -8,17 +8,12 @@ from google.genai import types
 from google import genai
 
 from config import path_processed_data
-from prompt_design import build_prompt_baseline2, build_prompt_baseline1
+from src.llm.prompt_design import build_prompt_baseline2, build_prompt_baseline1
+from src.llm.client import get_client 
 pd.set_option('display.max_colwidth', None)
 pd.set_option('display.max_columns', None)
 
-load_dotenv()
-
-api_key = os.getenv('GOOGLE_API_KEY')
-if not api_key:
-    raise ValueError("GOOGLE_API_KEY chưa được set trong .env")
-
-client = genai.Client(api_key=api_key)
+client = get_client()
 
 
 def verify_claim(client, prompt ,claim, evidence):

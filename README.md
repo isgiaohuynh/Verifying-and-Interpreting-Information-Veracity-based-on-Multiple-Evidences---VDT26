@@ -130,13 +130,6 @@ python main.py
 - Without `GOOGLE_API_KEY`, the Formalization step and the LLM fallback path cannot run.
 - Some stages require FEVEROUS data to be present under `vdt_data/`.
 - The data used is a subset of **FEVEROUS** (225 claims of numerical reasoning).
-- Free-tier API usage is subject to token limits and rate limiting (~10s between calls), which affects formalization throughput.
 
-## Troubleshooting
-- Import errors: reinstall dependencies with `pip install -r requirements.txt`.
-- API key errors: verify `GOOGLE_API_KEY` is set correctly in `.env`.
-
-## References
-- Repository: https://github.com/isgiaohuynh/Verifying-and-Interpreting-Information-Veracity-based-on-Multiple-Evidences---VDT26.git
-- FEVEROUS dataset: https://arxiv.org/abs/2106.05707
-- Z3 Theorem Prover: De Moura & Bjørner, "Z3: an efficient SMT solver", TACAS 2008.
+## Acknowledgments
+ Special thanks to my mentor **Thái Phát Triển (Viettel High Tech)** for his invaluable support, guidance, and dedication throughout this project.

@@ -5,9 +5,6 @@ _EQ_PAIR_RE = re.compile(r"\b(\w+)\s*==\s*(\w+)\b")
 
 
 def _find_asserted_equal_pairs(formula_texts):
-    """Quet cac chuoi cong thuc, tim moi cap dinh danh xuat hien dang
-    'A == B' (ca 2 phia deu la ten, khong phai so) -- tra ve set cac
-    frozenset({A, B}) da duoc khang dinh bang nhau tuong minh."""
     pairs = set()
     for text in formula_texts:
         if not isinstance(text, str):
@@ -21,10 +18,6 @@ def _find_asserted_equal_pairs(formula_texts):
 
 
 def build_distinctness_axioms(builder, formula_texts=None):
-    """Tra ve list cac Z3 BoolRef Distinct(a, b) -- moi cap 1 axiom rieng
-    (thay vi 1 axiom gom nhom) de co the LOAI TRU dung cap da duoc khang
-    dinh bang nhau tuong minh trong claim/evidence, tranh mau thuan gia
-    (case id=75829)."""
     formula_texts = formula_texts or []
     equal_pairs = _find_asserted_equal_pairs(formula_texts)
 

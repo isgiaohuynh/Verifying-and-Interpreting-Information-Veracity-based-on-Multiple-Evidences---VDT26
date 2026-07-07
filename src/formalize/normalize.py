@@ -21,14 +21,6 @@ def sanitize_id(name: str) -> str:
 
 
 def fix_paren_balance(s: str) -> str:
-    """Luoi an toan: neu formula lech dung 1 dau ngoac (thua hoac thieu) --
-    loi rat pho bien khi LLM dem nham do sau long nhau trong cong thuc dai
-    nhieu And()/Or() long nhau -- tu dong sua thay vi de crash SyntaxError.
-    Da xac nhan bang case thuc te (id=60878): claim_formula co 23 dau '('
-    nhung 24 dau ')' -- thua dung 1 dau dong o cuoi chuoi.
-    CHI sua khi lech dung 1 (rui ro thap). Neu lech > 1, KHONG doan mo --
-    tra ve nguyen ban de bao loi ro rang hon la sua sai thanh 1 cong thuc
-    khac y."""
     if not isinstance(s, str):
         return s
     open_n, close_n = s.count("("), s.count(")")
@@ -118,14 +110,7 @@ class Z3EnvBuilder:
                 self.errors.append(f"WARN: auto-declared missing sort '{sort_name}' for const {raw_name}")
             if name not in self.env:
                 self.env[name] = Const(name, z3sort)
-
-        # Fix F (MOI): mot so predicate duoc khai bao "returns": "Int" nhung
-        # thuc te bi so sanh voi so THAP PHAN trong cong thuc (vd phan tram
-        # phieu bau 40.1%) -- Z3 khong the cho 1 bieu thuc Int bang 1 so thap
-        # phan, nen evidence tu no da UNSAT gia tao (da xac nhan tren case
-        # thuc: id=32650, predicate "votes" khai Int nhung gia tri la 40.1,
-        # 51.6...). Quet truoc formula text, neu thay predicate bi so sanh
-        # voi so thap phan thi tu dong nang Int -> Real cho predicate do.
+                
         _all_formula_text = " ".join(
             [ld.get("claim_formula") or ""] + [f for f in (ld.get("evidence_formulas") or []) if isinstance(f, str)]
         )
@@ -162,7 +147,6 @@ class Z3EnvBuilder:
                 self.errors.append(f"predicate {name} build failed: {e}")
 
     def declare_var(self, var_name: str, sort_hint=None):
-        """Khai bao 1 bound variable (dung cho ForAll/Exists/Count) neu chua co."""
         var_name_s = sanitize_id(var_name)
         if var_name_s in self.env:
             return var_name_s
@@ -171,8 +155,7 @@ class Z3EnvBuilder:
         return var_name_s
 
     def guess_sort_from_usage(self, var: str, context_str: str):
-        """Doan sort cua 1 bound var bang cach tim vi tri no xuat hien lam arg
-        cua 1 predicate da biet arg-sort."""
+        
         for pm in re.finditer(r"(\w+)\(([^()]*)\)", context_str):
             pname, args_str = pm.group(1), pm.group(2)
             if pname not in self.pred_arg_sorts:
